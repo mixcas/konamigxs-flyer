@@ -19,6 +19,7 @@ import {
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { toPng } from 'html-to-image'
+import { getImage, setImage, removeImage } from './imageStore'
 import './App.css'
 
 type FlyerFormValues = {
@@ -118,16 +119,17 @@ function App() {
   const [handleTop, setHandleTop] = useState(0)
   const [message, setMessage] = useState('Paste an image into a panel or use the paste buttons.')
   const [isExporting, setIsExporting] = useState(false)
-  const [centerImage, setCenterImage] = useState<string>(
-    () => localStorage.getItem(CENTER_IMAGE_KEY) ?? '',
-  )
-  const [backgroundImage, setBackgroundImage] = useState<string>(
-    () => localStorage.getItem(BG_IMAGE_KEY) ?? '',
-  )
+  const [centerImage, setCenterImage] = useState('/default-center.png')
+  const [backgroundImage, setBackgroundImage] = useState('')
   const form = useForm<FlyerFormValues>({
     initialValues: readStoredValues(),
   })
   const values = form.values
+
+  useEffect(() => {
+    void getImage(CENTER_IMAGE_KEY).then((v) => { if (v) setCenterImage(v) })
+    void getImage(BG_IMAGE_KEY).then((v) => { if (v) setBackgroundImage(v) })
+  }, [])
 
   useEffect(() => {
     try {
@@ -138,11 +140,19 @@ function App() {
   }, [values])
 
   useEffect(() => {
-    localStorage.setItem(CENTER_IMAGE_KEY, centerImage)
+    if (centerImage && !centerImage.startsWith('/')) {
+      void setImage(CENTER_IMAGE_KEY, centerImage)
+    } else {
+      void removeImage(CENTER_IMAGE_KEY)
+    }
   }, [centerImage])
 
   useEffect(() => {
-    localStorage.setItem(BG_IMAGE_KEY, backgroundImage)
+    if (backgroundImage) {
+      void setImage(BG_IMAGE_KEY, backgroundImage)
+    } else {
+      void removeImage(BG_IMAGE_KEY)
+    }
   }, [backgroundImage])
 
   useEffect(() => {
@@ -234,8 +244,8 @@ function App() {
 
   const resetFlyer = () => {
     window.localStorage.removeItem(STORAGE_KEY)
-    window.localStorage.removeItem(CENTER_IMAGE_KEY)
-    window.localStorage.removeItem(BG_IMAGE_KEY)
+    void removeImage(CENTER_IMAGE_KEY)
+    void removeImage(BG_IMAGE_KEY)
     form.setValues(DEFAULT_FLYER_VALUES)
     setCenterImage('')
     setBackgroundImage('')
