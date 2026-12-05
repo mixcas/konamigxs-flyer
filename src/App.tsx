@@ -38,6 +38,8 @@ type ImageField = 'centerImage' | 'backgroundImage'
 const STORAGE_KEY = 'konamigxs-flyer-form'
 const CENTER_IMAGE_KEY = 'konamigxs-flyer-centerImage'
 const BG_IMAGE_KEY = 'konamigxs-flyer-backgroundImage'
+// public/ files are served under the Vite base, not the domain root.
+const DEFAULT_CENTER_IMAGE = `${import.meta.env.BASE_URL}default-center.png`
 
 const DEFAULT_FLYER_VALUES: FlyerFormValues = {
   title: 'AfroStreetStyles',
@@ -119,7 +121,7 @@ function App() {
   const [handleTop, setHandleTop] = useState(0)
   const [message, setMessage] = useState('Paste an image into a panel or use the paste buttons.')
   const [isExporting, setIsExporting] = useState(false)
-  const [centerImage, setCenterImage] = useState('/default-center.png')
+  const [centerImage, setCenterImage] = useState(DEFAULT_CENTER_IMAGE)
   const [backgroundImage, setBackgroundImage] = useState('')
   const form = useForm<FlyerFormValues>({
     initialValues: readStoredValues(),
@@ -140,7 +142,7 @@ function App() {
   }, [values])
 
   useEffect(() => {
-    if (centerImage && !centerImage.startsWith('/')) {
+    if (centerImage && centerImage !== DEFAULT_CENTER_IMAGE) {
       void setImage(CENTER_IMAGE_KEY, centerImage)
     } else {
       void removeImage(CENTER_IMAGE_KEY)
